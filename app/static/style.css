@@ -1,0 +1,387 @@
+/* Auto Center Dois Irmãos — identidade "ordem de serviço":
+   papel kraft, tinta de oficina, laranja de segurança e fita zebrada. */
+
+:root {
+  --papel: #efe6d4;
+  --papel-escuro: #e2d6bd;
+  --cartao: #fffdf7;
+  --tinta: #12161d;
+  --tinta-suave: #5b5546;
+  --linha: #12161d;
+  --linha-fraca: #d8ccb2;
+  --marca: #ff5a1f;
+  --marca-escura: #d93f08;
+  --aviso: #ffc933;
+  --azul-placa: #1b3f9a;
+  --erro: #b3261e;
+  --erro-fundo: #fde8e4;
+  --ok: #17663a;
+  --ok-fundo: #dff5e6;
+  --gap: 22px;
+
+  --f-titulo: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --f-texto: "Hanken Grotesk", system-ui, sans-serif;
+  --f-mono: "DM Mono", ui-monospace, Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--papel); }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--f-texto);
+  font-size: 16px;
+  color: var(--tinta);
+  line-height: 1.5;
+  /* papel milimetrado + manchas de graxa discretas */
+  background:
+    radial-gradient(ellipse 600px 380px at 92% 8%, rgba(255, 90, 31, 0.13), transparent 70%),
+    radial-gradient(ellipse 520px 420px at 4% 96%, rgba(18, 22, 29, 0.09), transparent 70%),
+    linear-gradient(rgba(18, 22, 29, 0.055) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(18, 22, 29, 0.055) 1px, transparent 1px) 0 0 / 28px 28px,
+    var(--papel);
+}
+
+/* ---------- Cabeçalho ---------- */
+header.topo {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--tinta);
+  color: #fff;
+  padding: 0 var(--gap);
+  height: 64px;
+  display: flex;
+  align-items: center;
+  border-bottom: 3px solid var(--marca);
+  box-shadow: 0 6px 0 -1px var(--aviso);
+}
+/* faixa zebrada no topo */
+header.topo::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: repeating-linear-gradient(-45deg, var(--aviso) 0 12px, var(--tinta) 12px 24px);
+  background-size: 34px 6px;
+  animation: fita 2.4s linear infinite;
+}
+header.topo a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+  text-decoration: none;
+  font-family: var(--f-titulo);
+  font-weight: 800;
+  font-size: 1.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+  margin-top: 6px;
+}
+/* emblema: engrenagem de duas metades = "dois irmãos" */
+header.topo a::before {
+  content: "2";
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  background: var(--marca);
+  color: var(--tinta);
+  font-weight: 900;
+  font-size: 1.5rem;
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+header.topo a:hover::before { transform: rotate(90deg); }
+header.topo span { color: var(--aviso); }
+
+@keyframes fita { to { background-position: 34px 0; } }
+
+/* ---------- Layout ---------- */
+.content, main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 40px var(--gap) 72px;
+}
+main.content { margin-top: 0; }
+
+h1 {
+  font-family: var(--f-titulo);
+  font-weight: 900;
+  font-size: clamp(2.4rem, 6vw, 3.6rem);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  margin: 0 0 10px;
+  animation: subir 0.6s both;
+}
+h2 {
+  font-family: var(--f-titulo);
+  font-weight: 800;
+  font-size: 1.5rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin: 0 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+h2::after {
+  content: "";
+  flex: 1;
+  height: 0;
+  border-top: 2px dashed var(--linha-fraca);
+}
+.subtitulo { color: var(--tinta-suave); margin: 0 0 24px; max-width: 52ch; animation: subir 0.6s 0.08s both; }
+
+.barra {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.barra .subtitulo { margin-bottom: 0; }
+
+/* ---------- Cartão = ficha de ordem de serviço ---------- */
+.cartao {
+  position: relative;
+  background: var(--cartao);
+  border: 2px solid var(--linha);
+  border-radius: 4px;
+  padding: calc(var(--gap) + 6px) var(--gap) var(--gap);
+  margin-bottom: 32px;
+  box-shadow: 7px 7px 0 var(--linha);
+  animation: subir 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.cartao:nth-of-type(1) { animation-delay: 0.12s; }
+.cartao:nth-of-type(2) { animation-delay: 0.24s; }
+/* furos de pasta/picote na lateral esquerda */
+.cartao::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 8px;
+  background: repeating-linear-gradient(180deg, var(--marca) 0 10px, transparent 10px 20px);
+  border-right: 2px solid var(--linha);
+}
+.cartao { padding-left: calc(var(--gap) + 14px); }
+
+/* ---------- Tabela ---------- */
+.tabela-rolagem { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td {
+  text-align: left;
+  padding: 13px 14px;
+  border-bottom: 1px dashed var(--linha-fraca);
+  vertical-align: middle;
+}
+th {
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--tinta);
+  background: var(--papel);
+  border-bottom: 2px solid var(--linha);
+  white-space: nowrap;
+}
+tbody tr { animation: subir 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; transition: background 0.15s; }
+tbody tr:nth-child(1) { animation-delay: 0.30s; }
+tbody tr:nth-child(2) { animation-delay: 0.36s; }
+tbody tr:nth-child(3) { animation-delay: 0.42s; }
+tbody tr:nth-child(4) { animation-delay: 0.48s; }
+tbody tr:nth-child(5) { animation-delay: 0.54s; }
+tbody tr:nth-child(n+6) { animation-delay: 0.60s; }
+tbody tr:hover { background: #fff3d6; }
+tbody tr:last-child td { border-bottom: 0; }
+td.acoes { white-space: nowrap; text-align: right; }
+th:last-child { text-align: right; }
+td.vazio {
+  text-align: center;
+  color: var(--tinta-suave);
+  padding: 44px 24px;
+  font-family: var(--f-mono);
+  font-size: 0.9rem;
+}
+
+/* ---------- Botões ---------- */
+.botao {
+  display: inline-block;
+  border: 2px solid var(--linha);
+  background: var(--cartao);
+  color: var(--tinta);
+  padding: 9px 18px;
+  border-radius: 3px;
+  font-family: var(--f-texto);
+  font-weight: 700;
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 3px 3px 0 var(--linha);
+  transition: transform 0.12s, box-shadow 0.12s, background 0.12s;
+}
+.botao:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--linha); background: var(--aviso); }
+.botao:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--linha); }
+.botao:focus-visible { outline: 3px solid var(--azul-placa); outline-offset: 2px; }
+.botao.principal { background: var(--marca); color: var(--tinta); }
+.botao.principal:hover { background: var(--aviso); }
+.botao.perigo { color: var(--erro); background: var(--cartao); }
+.botao.perigo:hover { background: var(--erro); color: #fff; }
+.botao.pequeno { padding: 5px 11px; font-size: 0.8rem; box-shadow: 2px 2px 0 var(--linha); }
+.botao.pequeno:hover { box-shadow: 3px 3px 0 var(--linha); }
+
+/* ---------- Formulários ---------- */
+form .grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px 22px;
+}
+.campo { display: flex; flex-direction: column; gap: 5px; }
+.campo.largo { grid-column: 1 / -1; }
+label {
+  font-family: var(--f-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+input, textarea {
+  font: inherit;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 2px solid var(--linha);
+  border-radius: 2px 2px 0 0;
+  background: repeating-linear-gradient(180deg, #fbf4e2 0 100%);
+  color: var(--tinta);
+  width: 100%;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+input::placeholder, textarea::placeholder { color: #a39b86; }
+input:focus, textarea:focus {
+  outline: none;
+  background: #fff;
+  box-shadow: 0 4px 0 -1px var(--marca), 0 0 0 2px var(--aviso);
+}
+input.invalido, textarea.invalido { border-bottom-color: var(--erro); background: var(--erro-fundo); }
+.msg-campo { color: var(--erro); font-size: 0.82rem; font-weight: 600; min-height: 1.2em; }
+
+.erros, .sucesso {
+  padding: 12px 16px;
+  border: 2px solid var(--linha);
+  border-radius: 3px;
+  margin-bottom: 18px;
+  font-weight: 700;
+  animation: tremer 0.4s both;
+}
+.erros { background: var(--erro-fundo); color: var(--erro); border-left: 10px solid var(--erro); }
+.sucesso { background: var(--ok-fundo); color: var(--ok); border-left: 10px solid var(--ok); animation-name: subir; }
+[hidden] { display: none !important; }
+
+.rodape-form { display: flex; gap: 14px; margin-top: 26px; flex-wrap: wrap; }
+
+/* ---------- Resumo do veículo ---------- */
+.resumo-veiculo {
+  display: flex;
+  gap: 10px 28px;
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--tinta-suave);
+  font-family: var(--f-mono);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  animation: subir 0.6s 0.08s both;
+}
+.resumo-veiculo strong { color: var(--tinta); font-family: var(--f-texto); font-size: 1rem; letter-spacing: 0; text-transform: none; }
+.resumo-veiculo span:first-child strong {
+  /* a placa no resumo vira placa de verdade */
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* ---------- Placa Mercosul ---------- */
+td.placa { font-family: var(--f-mono); }
+.chapa, .resumo-veiculo span:first-child strong, td.placa {
+  --_x: 0;
+}
+td.placa, .resumo-veiculo span:first-child strong {
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: 1.02rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+td.placa::first-line { letter-spacing: 0.14em; }
+td.placa { white-space: nowrap; }
+td.placa .chapa, .resumo-veiculo span:first-child strong {
+  position: relative;
+  display: inline-block;
+  padding: 11px 14px 3px;
+  background: #fff;
+  color: var(--tinta);
+  border: 2px solid var(--tinta);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px #fff, 2px 2px 0 var(--linha-fraca);
+  line-height: 1.15;
+}
+td.placa .chapa::before, .resumo-veiculo span:first-child strong::before {
+  content: "BRASIL";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 9px;
+  background: var(--azul-placa);
+  color: #fff;
+  border-radius: 3px 3px 0 0;
+  font-family: var(--f-texto);
+  font-size: 0.42rem;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-align: center;
+  line-height: 9px;
+}
+
+/* ---------- Etiquetas de situação ---------- */
+.tag {
+  display: inline-block;
+  font-family: var(--f-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 3px 10px;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+  transform: rotate(-2deg);
+  font-weight: 500;
+}
+.tag.aberta { color: var(--marca-escura); background: #fff0e3; }
+.tag.concluida { color: var(--ok); background: var(--ok-fundo); }
+
+/* ---------- Movimento ---------- */
+@keyframes subir {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes tremer {
+  0% { transform: translateX(-6px); } 30% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); } 100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Telas pequenas ---------- */
+@media (max-width: 640px) {
+  :root { --gap: 16px; }
+  header.topo a { font-size: 1.3rem; }
+  .cartao { box-shadow: 4px 4px 0 var(--linha); }
+  td.acoes { text-align: left; }
+  th, td { padding: 10px 8px; }
+}

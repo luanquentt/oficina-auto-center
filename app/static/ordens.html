@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Histórico de serviços — Auto Center Dois Irmãos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="bg">
+  <header class="topo"><a href="/">Auto Center <span>Dois Irmãos</span></a></header>
+
+  <main class="content">
+    <div class="barra">
+      <div>
+        <h1>Histórico de serviços</h1>
+        <div id="resumo" class="resumo-veiculo"></div>
+      </div>
+      <a class="botao" href="/">← Voltar aos veículos</a>
+    </div>
+
+    <div class="cartao">
+      <h2 id="titulo-form">Nova ordem de serviço</h2>
+      <div id="erros" class="erros" hidden></div>
+      <div id="sucesso" class="sucesso" hidden></div>
+
+      <form id="formulario" novalidate>
+        <div class="grade">
+          <div class="campo largo">
+            <label for="descricao">Descrição do serviço *</label>
+            <textarea id="descricao" name="descricao" rows="2" placeholder="Ex.: Troca de pastilhas de freio"></textarea>
+            <span class="msg-campo" data-erro="descricao"></span>
+          </div>
+          <div class="campo">
+            <label for="valor">Valor (R$) *</label>
+            <input id="valor" name="valor" inputmode="decimal" placeholder="Ex.: 350,00">
+            <span class="msg-campo" data-erro="valor"></span>
+          </div>
+          <div class="campo">
+            <label for="data_abertura">Data de abertura *</label>
+            <input id="data_abertura" name="data_abertura" class="data" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off">
+            <span class="msg-campo" data-erro="data_abertura"></span>
+          </div>
+          <div class="campo">
+            <label for="data_conclusao">Data de conclusão</label>
+            <input id="data_conclusao" name="data_conclusao" class="data" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa" autocomplete="off">
+            <span class="msg-campo" data-erro="data_conclusao"></span>
+          </div>
+        </div>
+
+        <div class="rodape-form">
+          <button type="submit" class="botao principal" id="botao-salvar">Registrar ordem</button>
+          <button type="button" class="botao" id="botao-cancelar" hidden>Cancelar edição</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="cartao">
+      <h2>Ordens registradas</h2>
+      <div class="tabela-rolagem">
+        <table>
+          <thead>
+            <tr>
+              <th>Abertura</th><th>Conclusão</th><th>Serviço</th><th>Valor</th><th>Situação</th><th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="corpo-tabela"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/api.js"></script>
+  <script>
+    const veiculoId = parametroUrl("veiculo");
+    const formulario = document.getElementById("formulario");
+    const caixaErros = document.getElementById("erros");
+    const caixaSucesso = document.getElementById("sucesso");
+    const corpoTabela = document.getElementById("corpo-tabela");
+    const tituloForm = document.getElementById("titulo-form");
+    const botaoSalvar = document.getElementById("botao-salvar");
+    const botaoCancelar = document.getElementById("botao-cancelar");
+
+    let ordemEmEdicao = null;
+
+    formulario.querySelectorAll("input.data").forEach(aplicarMascaraData);
+
+    function mostrarResumo(veiculo) {
+      const resumo = document.getElementById("resumo");
+      resumo.replaceChildren();
+      [
+        ["Placa", veiculo.placa],
+        ["Veículo", `${veiculo.marca} ${veiculo.modelo}${veiculo.ano ? " " + veiculo.ano : ""}`],
+        ["Cliente", veiculo.cliente],
+      ].forEach(([rotulo, texto]) => {
+        const item = document.createElement("span");
+        const forte = document.createElement("strong");
+        forte.textContent = texto;
+        item.append(`${rotulo}: `, forte);
+        resumo.append(item);
+      });
+    }
+
+    function etiquetaSituacao(ordem) {
+      const td = document.createElement("td");
+      const tag = document.createElement("span");
+      const concluida = Boolean(ordem.data_conclusao);
+      tag.className = `tag ${concluida ? "concluida" : "aberta"}`;
+      tag.textContent = concluida ? "Concluída" : "Em aberto";
+      td.append(tag);
+      return td;
+    }
+
+    function linhaOrdem(ordem) {
+      const tr = document.createElement("tr");
+      tr.append(
+        celula(formatarData(ordem.data_abertura)),
+        celula(formatarData(ordem.data_conclusao)),
+        celula(ordem.descricao),
+        celula(formatarMoeda(ordem.valor)),
+        etiquetaSituacao(ordem),
+      );
+      const acoes = document.createElement("td");
+      acoes.className = "acoes";
+      acoes.append(
+        botao("Editar", "", () => iniciarEdicao(ordem)),
+        " ",
+        botao("Excluir", "perigo", () => excluirOrdem(ordem)),
+      );
+      tr.append(acoes);
+      return tr;
+    }
+
+    function iniciarEdicao(ordem) {
+      ordemEmEdicao = ordem.id;
+      limparErros(formulario, caixaErros);
+      caixaSucesso.hidden = true;
+      formulario.elements.descricao.value = ordem.descricao;
+      formulario.elements.valor.value = String(ordem.valor).replace(".", ",");
+      formulario.elements.data_abertura.value = formatarData(ordem.data_abertura, "");
+      formulario.elements.data_conclusao.value = formatarData(ordem.data_conclusao, "");
+      tituloForm.textContent = "Editar ordem de serviço";
+      botaoSalvar.textContent = "Salvar alterações";
+      botaoCancelar.hidden = false;
+      formulario.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function encerrarEdicao() {
+      ordemEmEdicao = null;
+      formulario.reset();
+      tituloForm.textContent = "Nova ordem de serviço";
+      botaoSalvar.textContent = "Registrar ordem";
+      botaoCancelar.hidden = true;
+    }
+
+    async function excluirOrdem(ordem) {
+      if (!confirm("Excluir esta ordem de serviço?")) return;
+      try {
+        await api.excluirOrdem(ordem.id);
+        if (ordemEmEdicao === ordem.id) encerrarEdicao();
+        await carregarOrdens();
+      } catch (erro) {
+        mostrarErros(formulario, caixaErros, erro);
+      }
+    }
+
+    async function carregarOrdens() {
+      const ordens = await api.listarOrdens(veiculoId);
+      corpoTabela.replaceChildren();
+      if (ordens.length === 0) {
+        const tr = document.createElement("tr");
+        const td = celula("Nenhuma ordem de serviço registrada para este veículo.", "vazio");
+        td.colSpan = 6;
+        tr.append(td);
+        corpoTabela.append(tr);
+        return;
+      }
+      ordens.forEach((o) => corpoTabela.append(linhaOrdem(o)));
+    }
+
+    formulario.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      limparErros(formulario, caixaErros);
+      caixaSucesso.hidden = true;
+      const dados = lerFormulario(formulario);
+      try {
+        if (ordemEmEdicao) {
+          await api.atualizarOrdem(ordemEmEdicao, dados);
+          caixaSucesso.textContent = "Ordem atualizada com sucesso.";
+        } else {
+          await api.criarOrdem(veiculoId, dados);
+          caixaSucesso.textContent = "Ordem registrada com sucesso.";
+        }
+        caixaSucesso.hidden = false;
+        encerrarEdicao();
+        await carregarOrdens();
+      } catch (erro) {
+        mostrarErros(formulario, caixaErros, erro);
+      }
+    });
+
+    botaoCancelar.addEventListener("click", () => {
+      limparErros(formulario, caixaErros);
+      encerrarEdicao();
+    });
+
+    async function iniciar() {
+      if (!veiculoId) {
+        window.location.href = "/";
+        return;
+      }
+      try {
+        mostrarResumo(await api.obterVeiculo(veiculoId));
+        await carregarOrdens();
+      } catch (erro) {
+        mostrarErros(formulario, caixaErros, erro);
+        formulario.querySelectorAll("input, textarea, button").forEach((el) => (el.disabled = true));
+      }
+    }
+
+    iniciar();
+  </script>
+</body>
+</html>

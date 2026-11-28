@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Veículos — Auto Center Dois Irmãos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="bg">
+  <header class="topo"><a href="/">Auto Center <span>Dois Irmãos</span></a></header>
+
+  <main class="content">
+    <div class="barra">
+      <div>
+        <h1>Veículos atendidos</h1>
+        <p class="subtitulo">Cadastre os veículos e consulte o histórico de serviços de cada um.</p>
+      </div>
+      <a class="botao principal" href="/static/veiculo.html">+ Novo veículo</a>
+    </div>
+
+    <div class="cartao">
+      <div id="aviso" class="erros" hidden></div>
+      <div class="tabela-rolagem">
+        <table>
+          <thead>
+            <tr>
+              <th>Placa</th><th>Marca</th><th>Modelo</th><th>Ano</th><th>Cliente</th><th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="corpo-tabela"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/api.js"></script>
+  <script>
+    const corpoTabela = document.getElementById("corpo-tabela");
+    const aviso = document.getElementById("aviso");
+
+    function linhaVeiculo(veiculo) {
+      const tr = document.createElement("tr");
+      tr.append(
+        celula(veiculo.placa, "placa"),
+        celula(veiculo.marca),
+        celula(veiculo.modelo),
+        celula(veiculo.ano ?? "—"),
+        celula(veiculo.cliente),
+      );
+
+      const acoes = document.createElement("td");
+      acoes.className = "acoes";
+
+      const historico = document.createElement("a");
+      historico.className = "botao pequeno principal";
+      historico.href = `/static/ordens.html?veiculo=${veiculo.id}`;
+      historico.textContent = "Histórico";
+
+      const editar = document.createElement("a");
+      editar.className = "botao pequeno";
+      editar.href = `/static/veiculo.html?id=${veiculo.id}`;
+      editar.textContent = "Editar";
+
+      const excluir = botao("Excluir", "perigo", () => excluirVeiculo(veiculo));
+
+      acoes.append(historico, " ", editar, " ", excluir);
+      tr.append(acoes);
+      return tr;
+    }
+
+    async function excluirVeiculo(veiculo) {
+      const confirmado = confirm(
+        `Excluir o veículo ${veiculo.placa}? Todo o histórico de ordens de serviço dele também será apagado.`
+      );
+      if (!confirmado) return;
+      try {
+        await api.excluirVeiculo(veiculo.id);
+        await carregar();
+      } catch (erro) {
+        aviso.textContent = erro.mensagem;
+        aviso.hidden = false;
+      }
+    }
+
+    async function carregar() {
+      aviso.hidden = true;
+      corpoTabela.replaceChildren();
+      try {
+        const veiculos = await api.listarVeiculos();
+        if (veiculos.length === 0) {
+          const tr = document.createElement("tr");
+          const td = celula("Nenhum veículo cadastrado ainda.", "vazio");
+          td.colSpan = 6;
+          tr.append(td);
+          corpoTabela.append(tr);
+          return;
+        }
+        veiculos.forEach((v) => corpoTabela.append(linhaVeiculo(v)));
+      } catch (erro) {
+        aviso.textContent = erro.mensagem;
+        aviso.hidden = false;
+      }
+    }
+
+    carregar();
+  </script>
+</body>
+</html>
